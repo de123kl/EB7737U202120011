@@ -1,5 +1,6 @@
 package com.electromove.charging.platform.u202120011.shared.interfaces.rest;
 
+import com.electromove.charging.platform.u202120011.charging.application.exceptions.ChargingSessionReservationException;
 import com.electromove.charging.platform.u202120011.shared.application.result.ApplicationError;
 import com.electromove.charging.platform.u202120011.shared.interfaces.rest.transform.ProblemDetailFromApplicationErrorAssembler;
 import org.jspecify.annotations.NullMarked;
@@ -7,7 +8,9 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -73,10 +76,48 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ProblemDetail> handleIllegalArgumentException(IllegalArgumentException ex) {
+        String messageKey = ex.getMessage() != null ? ex.getMessage() : "validation.request.failed";
         var applicationError = ApplicationError.validationError(
                 resolveMessageOrDefault("validation.request.argument", "request-argument"),
-                ex.getMessage() != null ? ex.getMessage() : resolveMessageOrDefault("validation.request.failed", "Request validation failed")
+                resolveMessageOrDefault(messageKey, resolveMessageOrDefault("validation.request.failed", "Request validation failed"))
         );
+        return ProblemDetailFromApplicationErrorAssembler.toResponseFromApplicationError(applicationError);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ProblemDetail> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
+        var applicationError = ApplicationError.validationError(
+                resolveMessageOrDefault("validation.request.argument", "request-argument"),
+                resolveMessageOrDefault("validation.request.malformed", "Malformed request body")
+        );
+        return ProblemDetailFromApplicationErrorAssembler.toResponseFromApplicationError(applicationError);
+    }
+
+    /**
+     * Handles charging reservation business failures raised by the synchronous domain event handler.
+     *
+     * @param ex the reservation failure
+     * @return the corresponding business error response
+     */
+    @ExceptionHandler(ChargingSessionReservationException.class)
+    public ResponseEntity<ProblemDetail> handleChargingSessionReservationException(
+            ChargingSessionReservationException ex) {
+        return ProblemDetailFromApplicationErrorAssembler.toResponseFromApplicationError(
+                ex.getApplicationError());
+    }
+
+    /**
+     * Handles optimistic locking conflicts without exposing persistence details.
+     *
+     * @param ex the optimistic locking failure
+     * @return a conflict response
+     */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ProblemDetail> handleOptimisticLockingFailure(
+            OptimisticLockingFailureException ex) {
+        var applicationError = new ApplicationError(
+                "CHARGING_STATION_CONFLICT",
+                "error.charging-station-conflict.message");
         return ProblemDetailFromApplicationErrorAssembler.toResponseFromApplicationError(applicationError);
     }
 
@@ -124,4 +165,3 @@ public class GlobalExceptionHandler {
         }
     }
 }
-

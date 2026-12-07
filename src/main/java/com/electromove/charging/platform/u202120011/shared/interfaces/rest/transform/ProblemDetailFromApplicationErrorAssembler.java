@@ -76,6 +76,7 @@ public final class ProblemDetailFromApplicationErrorAssembler {
         return switch (errorCode) {
             case "VALIDATION_ERROR" -> "Validation Error";
             case "BUSINESS_RULE_VIOLATION" -> "Business Rule Violation";
+            case "ENERGY_UNIT_MISMATCH", "INSUFFICIENT_AVAILABLE_ENERGY" -> "Business Rule Violation";
             case String s when s.endsWith("_NOT_FOUND") -> "Resource Not Found";
             case String s when s.endsWith("_CONFLICT") -> "Resource Conflict";
             default -> status instanceof HttpStatus httpStatus ? httpStatus.getReasonPhrase() : "Error";
@@ -162,6 +163,7 @@ public final class ProblemDetailFromApplicationErrorAssembler {
             case "VALIDATION_ERROR" -> HttpStatus.BAD_REQUEST;
             case String s when s.endsWith("_NOT_FOUND") -> HttpStatus.NOT_FOUND;
             case "BUSINESS_RULE_VIOLATION" -> HttpStatusCode.valueOf(422);
+            case "ENERGY_UNIT_MISMATCH", "INSUFFICIENT_AVAILABLE_ENERGY" -> HttpStatusCode.valueOf(422);
             case String s when s.endsWith("_CONFLICT") -> HttpStatus.CONFLICT;
             default -> HttpStatus.INTERNAL_SERVER_ERROR;
         };

@@ -1,6 +1,7 @@
 package com.electromove.charging.platform.u202120011.charging.domain.model.aggregates;
 
 import com.electromove.charging.platform.u202120011.charging.domain.model.valueobjects.SessionStatus;
+import com.electromove.charging.platform.u202120011.charging.domain.model.events.ChargingSessionCreatedEvent;
 import com.electromove.charging.platform.u202120011.shared.domain.model.aggregates.AbstractDomainAggregateRoot;
 import com.electromove.charging.platform.u202120011.shared.domain.model.valueobjects.Energy;
 import lombok.Getter;
@@ -86,5 +87,13 @@ public class ChargingSession extends AbstractDomainAggregateRoot<ChargingSession
             SessionStatus sessionStatus,
             LocalDateTime requestedAt) {
         return new ChargingSession(id, stationId, vehiclePlate, requestedEnergy, sessionStatus, requestedAt);
+    }
+
+    public void registerCreatedEvent() {
+        if (id == null) {
+            throw new IllegalStateException("validation.session.id.required");
+        }
+        registerDomainEvent(new ChargingSessionCreatedEvent(
+                stationId, id, requestedEnergy, requestedAt));
     }
 }
