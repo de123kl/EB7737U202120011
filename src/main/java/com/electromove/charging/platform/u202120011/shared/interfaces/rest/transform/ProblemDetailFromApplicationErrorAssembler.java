@@ -73,17 +73,23 @@ public final class ProblemDetailFromApplicationErrorAssembler {
     }
 
     private static String toProblemTitle(String errorCode, HttpStatusCode status) {
-        return switch (errorCode) {
-            case "VALIDATION_ERROR" -> "Validation Error";
-            case "BUSINESS_RULE_VIOLATION" -> "Business Rule Violation";
-            case "ENERGY_UNIT_MISMATCH", "INSUFFICIENT_AVAILABLE_ENERGY" -> "Business Rule Violation";
-            case String s when s.endsWith("_NOT_FOUND") -> "Resource Not Found";
-            case String s when s.endsWith("_CONFLICT") -> "Resource Conflict";
-            default -> status instanceof HttpStatus httpStatus ? httpStatus.getReasonPhrase() : "Error";
+        String titleKey = switch (errorCode) {
+            case "VALIDATION_ERROR" -> "error.title.validation";
+            case "BUSINESS_RULE_VIOLATION", "ENERGY_UNIT_MISMATCH", "INSUFFICIENT_AVAILABLE_ENERGY" ->
+                    "error.title.business-rule";
+            case "UNEXPECTED_ERROR" -> "error.title.unexpected";
+            case String s when s.endsWith("_NOT_FOUND") -> "error.title.not-found";
+            case String s when s.endsWith("_CONFLICT") -> "error.title.conflict";
+            default -> "error.title.generic";
         };
+        String fallback = status instanceof HttpStatus httpStatus ? httpStatus.getReasonPhrase() : "Error";
+        return toLocalizedMessageWithFallback(titleKey, fallback);
     }
 
     private static String toLocalizedMessageFromApplicationError(ApplicationError error) {
+        if ("VALIDATION_ERROR".equals(error.code()) && error.details() != null && !error.details().isBlank()) {
+            return error.details();
+        }
         String specificKey = toSpecificMessageKeyFromErrorCode(error.code());
         String specificMessage = toLocalizedMessageOrNull(specificKey, error.details(), toEntityNameFromErrorCode(error.code()));
         if (specificMessage != null) {

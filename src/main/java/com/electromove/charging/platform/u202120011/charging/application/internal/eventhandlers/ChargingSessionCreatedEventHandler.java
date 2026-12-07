@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 import java.util.Objects;
 
@@ -18,7 +19,7 @@ public class ChargingSessionCreatedEventHandler {
     private final ChargingStationRepository chargingStationRepository;
 
     @EventListener
-    @Transactional
+    @Transactional(propagation = Propagation.MANDATORY)
     public void on(ChargingSessionCreatedEvent event) {
         var station = chargingStationRepository.findById(event.stationId())
                 .orElseThrow(() -> new ChargingSessionReservationException(new ApplicationError(
