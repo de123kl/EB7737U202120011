@@ -1,6 +1,6 @@
-package com.acme.center.platform.shared.infrastructure.events;
+package com.electromove.charging.platform.u202120011.shared.infrastructure.events;
 
-import com.acme.center.platform.shared.domain.model.aggregates.AbstractDomainAggregateRoot;
+import com.electromove.charging.platform.u202120011.shared.domain.model.aggregates.AbstractDomainAggregateRoot;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;

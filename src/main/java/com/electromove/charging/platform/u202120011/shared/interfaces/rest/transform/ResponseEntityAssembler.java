@@ -1,7 +1,7 @@
-package com.acme.center.platform.shared.interfaces.rest.transform;
+package com.electromove.charging.platform.u202120011.shared.interfaces.rest.transform;
 
-import com.acme.center.platform.shared.application.result.ApplicationError;
-import com.acme.center.platform.shared.application.result.Result;
+import com.electromove.charging.platform.u202120011.shared.application.result.ApplicationError;
+import com.electromove.charging.platform.u202120011.shared.application.result.Result;
 import org.jspecify.annotations.NullMarked;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;

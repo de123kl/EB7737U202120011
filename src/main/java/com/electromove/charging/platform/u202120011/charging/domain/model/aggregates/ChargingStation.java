@@ -1,6 +1,6 @@
 package com.electromove.charging.platform.u202120011.charging.domain.model.aggregates;
 
-import com.electromove.charging.platform.u202120011.charging.domain.model.valueobject.StationStatus;
+import com.electromove.charging.platform.u202120011.charging.domain.model.valueobjects.StationStatus;
 import com.electromove.charging.platform.u202120011.shared.domain.model.aggregates.AbstractDomainAggregateRoot;
 import com.electromove.charging.platform.u202120011.shared.domain.model.valueobjects.Energy;
 import lombok.Getter;

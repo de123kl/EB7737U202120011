@@ -4,9 +4,6 @@ import com.electromove.charging.platform.u202120011.charging.domain.model.aggreg
 
 import java.util.Optional;
 
-/**
- * Domain persistence contract for charging sessions.
- */
 public interface ChargingSessionRepository {
 
     ChargingSession save(ChargingSession session);

@@ -5,9 +5,6 @@ import com.electromove.charging.platform.u202120011.charging.domain.model.aggreg
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Domain persistence contract for charging stations.
- */
 public interface ChargingStationRepository {
 
     ChargingStation save(ChargingStation station);

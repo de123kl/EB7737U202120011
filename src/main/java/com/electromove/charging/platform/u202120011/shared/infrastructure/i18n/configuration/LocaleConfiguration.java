@@ -1,4 +1,4 @@
-package com.acme.center.platform.shared.infrastructure.i18n.configuration;
+package com.electromove.charging.platform.u202120011.shared.infrastructure.i18n.configuration;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
